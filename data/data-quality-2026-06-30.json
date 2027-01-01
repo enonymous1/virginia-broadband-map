@@ -1,0 +1,87 @@
+{
+ "vintage": "2026-06-30",
+ "vintage_label": "June 30, 2026",
+ "source": "FCC Broadband Data Collection via the CORI mirror",
+ "raw_rows": 20291077,
+ "distinct_locations": 2923222,
+ "distinct_blocks_with_claims": 125531,
+ "distinct_brands_all_technologies": 90,
+ "distinct_provider_ids": 79,
+ "distinct_localities": 133,
+ "rows_by_technology": {
+  "10": 259638,
+  "40": 2344559,
+  "50": 2339347,
+  "60": 7644568,
+  "61": 2921808,
+  "70": 124638,
+  "71": 4650963,
+  "72": 5556
+ },
+ "speed_cap_mbps": 10000,
+ "rows_above_speed_cap_excluded": 44,
+ "null_block_geoids": 0,
+ "null_brand_names": 0,
+ "brand_count_distribution": {
+  "0": 49045,
+  "1": 47542,
+  "2": 60663,
+  "3": 6127,
+  "4": 111,
+  "5": 3
+ },
+ "tech_class_distribution": {
+  "cable_only": 26386,
+  "copper_only": 1,
+  "fiber_and_cable": 64265,
+  "fiber_only": 23794,
+  "no_locations": 37960,
+  "no_wired_claim": 11085
+ },
+ "reconciliation_vs_planisphere": {
+  "localities": 133,
+  "exact": 133,
+  "max_abs_diff": 0
+ },
+ "locations_crosscheck": {
+  "blocks_compared": 125531,
+  "total_abs_diff": 0
+ },
+ "block_aggregate_rows": 163491,
+ "outputs": {
+  "block_aggregates_parquet": "data/block-aggregates/vintage=2026-06-30/data_0.parquet",
+  "block_aggregates_parquet_bytes": 1122396,
+  "block_aggregates_csv_gz": "data/block-aggregates-2026-06-30.csv.gz",
+  "block_aggregates_csv_gz_bytes": 1239062,
+  "locality_rollup_csv": "data/locality-rollup-2026-06-30.csv",
+  "provider_table_csv": "data/provider-table-2026-06-30.csv"
+ },
+ "transform_seconds": 16.1,
+ "committed_validation": {
+  "block_rows": 163491,
+  "localities": 133,
+  "providers": 55,
+  "parquet_bytes": 1122396
+ },
+ "pipeline_seconds": 16.5,
+ "gates": {
+  "block_rows": "pass",
+  "null_geoids": "pass",
+  "reconciliation_vs_planisphere_133_of_133": "pass",
+  "locations_crosscheck": "pass",
+  "speed_cap_exclusion_counted": "pass",
+  "committed_aggregate_consistency": "pass"
+ },
+ "tiles": {
+  "geometry_rows": 163491,
+  "geometry_join": "163491/163491",
+  "localities": 133,
+  "tiger_housing_units_2020": 3618247,
+  "tiger_population_2020": 8631393,
+  "simplify_tolerance_degrees": 0.0001,
+  "geojsonseq_seconds": 233.8,
+  "pmtiles_bytes": 70411099,
+  "pmtiles_budget_bytes": 78643200,
+  "dropped_by_rate": 0
+ }
+}
