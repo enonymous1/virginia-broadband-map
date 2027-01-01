@@ -1,0 +1,89 @@
+{
+  "generated": "scripts/capture-screenshots.mjs",
+  "shots": [
+    {
+      "file": "desktop-light.png",
+      "state": "State view, wired brand count, light",
+      "theme": "light",
+      "device": "Desktop Chrome (emulated)",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "deviceScaleFactor": 1,
+      "touch": false,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+      "emulation": "emulated device descriptor in headless Chromium, not real hardware"
+    },
+    {
+      "file": "desktop-dark.png",
+      "state": "State view, wired brand count, dark",
+      "theme": "dark",
+      "device": "Desktop Chrome (emulated)",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "deviceScaleFactor": 1,
+      "touch": false,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+      "emulation": "emulated device descriptor in headless Chromium, not real hardware"
+    },
+    {
+      "file": "mobile-light.png",
+      "state": "Mobile state view, light",
+      "theme": "light",
+      "device": "Pixel 7 (emulated)",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 2.625,
+      "touch": true,
+      "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+      "emulation": "emulated device descriptor in headless Chromium, not real hardware"
+    },
+    {
+      "file": "mobile-dark.png",
+      "state": "Mobile state view, dark",
+      "theme": "dark",
+      "device": "Pixel 7 (emulated)",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 2.625,
+      "touch": true,
+      "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+      "emulation": "emulated device descriptor in headless Chromium, not real hardware"
+    },
+    {
+      "file": "provider-footprint.png",
+      "state": "Glo Fiber footprint in Spotsylvania County",
+      "theme": "light",
+      "device": "Desktop Chrome (emulated)",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "deviceScaleFactor": 1,
+      "touch": false,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+      "emulation": "emulated device descriptor in headless Chromium, not real hardware"
+    },
+    {
+      "file": "block-card.png",
+      "state": "Block detail card from a map click in Spotsylvania County",
+      "theme": "light",
+      "device": "Desktop Chrome (emulated)",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "deviceScaleFactor": 1,
+      "touch": false,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+      "emulation": "emulated device descriptor in headless Chromium, not real hardware"
+    }
+  ]
+}
