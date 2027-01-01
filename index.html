@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-mode="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Virginia census-block broadband map from FCC Broadband Data Collection claims, June 30, 2026 vintage. Block aggregates of advertised wired 100/20 reach, with a validated DuckDB ETL pipeline and CI-built PMTiles."
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23023e8a%27/%3E%3Crect x=%278%27 width=%278%27 height=%278%27 fill=%27%2300b4d8%27/%3E%3Crect y=%278%27 width=%278%27 height=%278%27 fill=%27%2390e0ef%27/%3E%3C/svg%3E" />
+    <title>Virginia Broadband Map: census-block wired reach, June 30, 2026</title>
+    <script>
+      // Apply the stored theme mode before first paint. Auto follows the
+      // system; the stored value is the mode, never the resolved theme.
+      (function () {
+        var mode = "auto";
+        try {
+          var stored = window.localStorage.getItem("virginia-broadband-map-theme");
+          if (stored === "light" || stored === "dark" || stored === "auto") mode = stored;
+        } catch (error) {}
+        var dark =
+          mode === "dark" ||
+          (mode === "auto" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.themeMode = mode;
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./">Virginia Broadband Map</a>
+      <nav class="topnav" aria-label="Sections">
+        <a href="#map-section">Map</a>
+        <a href="#compare-section">Compare</a>
+        <a href="#datasets-section">Datasets</a>
+        <a href="#methodology-section">Methodology</a>
+      </nav>
+      <div class="theme-control">
+        <button
+          id="theme-button"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-label="Theme: auto. Change theme"
+        ></button>
+        <div id="theme-menu" role="menu" aria-label="Theme" hidden>
+          <button type="button" role="menuitemradio" data-theme-mode="light"></button>
+          <button type="button" role="menuitemradio" data-theme-mode="dark"></button>
+          <button type="button" role="menuitemradio" data-theme-mode="auto"></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Census-block aggregates · FCC BDC vintage June 30, 2026</p>
+        <h1>Where wired broadband claims reach in Virginia, block by block</h1>
+        <p class="lede">
+          This map aggregates 20,291,077 provider availability claims into
+          163,491 census blocks. It shows advertised wired 100/20 Mbps reach:
+          which owner-grouped brands claim service in each block, and what
+          share of the block's locations they claim. Reach is not
+          subscribers, a block claim is not an address promise, and
+          advertised maximums are not measured speed.
+        </p>
+        <dl class="stat-grid">
+          <div>
+            <dt>Blocks with locations but no wired 100/20 claim</dt>
+            <dd>11,085 <span>of 125,531 blocks with locations (8.8%)</span></dd>
+          </div>
+          <div>
+            <dt>Blocks with exactly one wired brand</dt>
+            <dd>47,542 <span>owner-grouped, Cox counts as Spectrum</span></dd>
+          </div>
+          <div>
+            <dt>Blocks with a fiber claim</dt>
+            <dd>88,059 <span>cable claim in 90,651 blocks</span></dd>
+          </div>
+          <div>
+            <dt>Locations in the Fabric extract</dt>
+            <dd>2,923,222 <span>across 133 localities</span></dd>
+          </div>
+        </dl>
+        <p class="hero-note">
+          49,045 blocks (30.0% of all Virginia blocks) have no wired 100/20
+          residential claim. Most of those, 37,960 blocks, have no Fabric
+          locations at all, so the map renders them pale gray, distinct from
+          the red blocks where locations exist and no wired claim does.
+          Source: FCC Broadband Data Collection via the CORI mirror, June 30,
+          2026 vintage. Companion reading:
+          <a
+            href="https://justinlyons.dev/blog/why-one-wired-provider-is-the-norm/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Why one wired provider is the norm</a
+          >
+          and the locality layers in
+          <a
+            href="https://enonymous1.github.io/planisphere/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >planisphere</a
+          >.
+        </p>
+      </section>
+
+      <section id="map-section" aria-labelledby="map-heading">
+        <h2 id="map-heading">Explore the map</h2>
+        <div class="map-controls">
+          <fieldset class="metric-picker">
+            <legend>Metric</legend>
+            <div id="metric-options" role="radiogroup" aria-label="Map metric"></div>
+          </fieldset>
+          <div class="search-grid">
+            <label>
+              Locality
+              <input
+                id="locality-search"
+                type="search"
+                list="locality-list"
+                placeholder="Search 133 localities"
+                autocomplete="off"
+              />
+              <datalist id="locality-list"></datalist>
+            </label>
+            <label>
+              Provider footprint
+              <input
+                id="provider-search"
+                type="search"
+                list="provider-list"
+                placeholder="Search 55 wired brands"
+                autocomplete="off"
+              />
+              <datalist id="provider-list"></datalist>
+            </label>
+            <label>
+              Block GEOID
+              <span class="geoid-row">
+                <input
+                  id="geoid-search"
+                  type="search"
+                  inputmode="numeric"
+                  placeholder="15-digit block GEOID"
+                  autocomplete="off"
+                />
+                <button id="geoid-go" type="button">Find block</button>
+              </span>
+            </label>
+          </div>
+          <p id="search-status" class="search-status" role="status"></p>
+          <div id="provider-card" class="provider-card" hidden></div>
+        </div>
+
+        <div class="map-layout">
+          <div class="map-wrap">
+            <div id="map" role="application" aria-label="Virginia census-block broadband map"></div>
+            <div class="legend" aria-live="polite">
+              <p id="legend-title" class="legend-title"></p>
+              <ul id="legend-items"></ul>
+              <p class="legend-note">
+                Locality shading below zoom 9; census blocks from zoom 9.
+                Vintage June 30, 2026.
+              </p>
+            </div>
+          </div>
+          <aside id="block-card" class="block-card" aria-live="polite">
+            <h3>Block detail</h3>
+            <p>
+              Zoom to a locality and click a census block, or paste a
+              15-digit block GEOID above. The card lists the brands claiming
+              wired 100/20 service in that block, their technology, and the
+              maximum advertised tier. A claim covers at least the stated
+              share of locations in the block. It does not promise service
+              at any single address.
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="compare-section" aria-labelledby="compare-heading">
+        <h2 id="compare-heading">Compare two localities</h2>
+        <p>
+          Block distributions, not locality averages alone: the share of
+          blocks with exactly one wired brand, fiber block share, and the
+          cable-only share, beside location reach. Denominators are blocks
+          with Fabric locations unless the row says locations.
+        </p>
+        <div class="compare-pickers">
+          <label>
+            First locality
+            <select id="compare-a"></select>
+          </label>
+          <label>
+            Second locality
+            <select id="compare-b"></select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table id="compare-table">
+            <thead>
+              <tr><th scope="col">Measure</th><th scope="col" id="compare-a-name"></th><th scope="col" id="compare-b-name"></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="datasets-section" aria-labelledby="datasets-heading">
+        <h2 id="datasets-heading">Datasets</h2>
+        <p>
+          Every download is stamped with the June 30, 2026 vintage. The block
+          aggregates are the exact table the tiles are built from. Raw FCC
+          parquet (193 MB) and the Census TIGER zip (311 MB) are not in the
+          repo; the ETL fetches them and the README documents how.
+        </p>
+        <ul class="download-list">
+          <li>
+            <a href="downloads/block-aggregates-2026-06-30.parquet" download>
+              Block aggregates, parquet</a
+            >
+            163,491 rows, one per census block.
+          </li>
+          <li>
+            <a href="downloads/block-aggregates-2026-06-30.csv.gz" download>
+              Block aggregates, CSV.gz</a
+            >
+            Same table for spreadsheet and GIS tools.
+          </li>
+          <li>
+            <a href="downloads/locality-rollup-2026-06-30.csv" download>
+              Locality rollup, CSV</a
+            >
+            133 localities, block distributions and location reach.
+          </li>
+          <li>
+            <a href="downloads/provider-table-2026-06-30.csv" download>
+              Provider table, CSV</a
+            >
+            55 owner-grouped wired brands, reach by locations and blocks.
+          </li>
+          <li>
+            <a href="downloads/data-quality-2026-06-30.json" download>
+              Data-quality report, JSON</a
+            >
+            Row counts, exclusions, reconciliation, and gate results.
+          </li>
+          <li>
+            <a
+              href="https://github.com/enonymous1/virginia-broadband-map/blob/main/data/dictionary.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Data dictionary</a
+            >
+            Column definitions, types, and the partitioned parquet schema.
+          </li>
+        </ul>
+        <p>
+          Attribution: FCC Broadband Data Collection via the CORI mirror;
+          Census TIGER/Line 2020 block geometry is a federal work in the
+          public domain. Code is MIT licensed. See NOTICE in the repo for
+          MapLibre GL JS, PMTiles, and tippecanoe licenses.
+        </p>
+      </section>
+
+      <section id="methodology-section" aria-labelledby="methodology-heading">
+        <h2 id="methodology-heading">Methodology</h2>
+        <h3>What a claim means</h3>
+        <p>
+          A wired residential 100/20 claim is a provider-reported record for
+          one Fabric location: copper, cable, or fiber technology;
+          residential or mixed business-residential code; advertised
+          download at least 100 Mbps and upload at least 20 Mbps. The block
+          aggregate counts distinct locations and distinct owner-grouped
+          brands. Cox Communications counts as Spectrum. Satellite and
+          fixed wireless are excluded from the wired metrics; satellite
+          alone is 10.4 million of the 20.3 million raw rows and would paint
+          the whole state one color.
+        </p>
+        <h3>What this map never claims</h3>
+        <ul>
+          <li>Address-level availability. Fabric location points are licensed and not public; block polygons are public, so blocks are the unit.</li>
+          <li>Subscribers, market share, or take rate. Reach is locations claimed, not customers.</li>
+          <li>Actual or typical speed. Tiers are provider-advertised maximums.</li>
+          <li>Price, data caps, or installability. None are in the data.</li>
+          <li>Pole ownership or attachment. That territory proxy lives in planisphere, not here.</li>
+        </ul>
+        <h3>Validation gates</h3>
+        <p>
+          The pipeline fails loud unless every gate passes: 163,491 block
+          rows; geometry join 163,491 of 163,491 in both directions; locality
+          terrestrial 100/20 locations reconcile exactly to the planisphere
+          metrics for the same vintage, 133 of 133 localities with maximum
+          difference 0; no null block GEOIDs; and the speed plausibility cap
+          excludes 44 rows claiming download above 10,000 Mbps (all business
+          fiber, up to 500,000 Mbps), counted in the data-quality report
+          rather than silently dropped.
+        </p>
+        <h3>Limits and refresh</h3>
+        <p>
+          BDC vintages are semiannual as-of dates published months later, so
+          June 30, 2026 is a dated snapshot, not live availability. Provider
+          filings can overstate reach, and a block with one claimed location
+          and ninety-nine unclaimed ones still shows the brand, which is why
+          the share metric and the block card carry the location counts. The
+          v1 fetch source is the CORI mirror, labeled as such; the FCC BDC
+          public data API needs a free account token, which belongs in
+          environment variables and Actions secrets, never in the repo. A
+          scheduled workflow checks for a new vintage and reports; it does
+          not need the token to pass normal CI.
+        </p>
+        <p>
+          Full definitions are in
+          <a
+            href="https://github.com/enonymous1/virginia-broadband-map/blob/main/docs/methodology.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            >docs/methodology.md</a
+          >. Companion work:
+          <a
+            href="https://justinlyons.dev/blog/why-one-wired-provider-is-the-norm/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >the blog post on one wired provider</a
+          >
+          and
+          <a
+            href="https://enonymous1.github.io/planisphere/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >planisphere locality layers</a
+          >, whose broadband metrics this pipeline reconciles against.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Virginia Broadband Map v0.1.0. Data vintage June 30, 2026: FCC
+        Broadband Data Collection via the CORI mirror. Block geometry:
+        Census TIGER/Line 2020, public domain. Advertised reach only.
+      </p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
