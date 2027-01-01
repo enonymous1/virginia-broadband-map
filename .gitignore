@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+# Raw inputs are never committed (193 MB FCC parquet, 311 MB TIGER zip).
+data/raw/
+data/landed/
+*.pmtiles
+public/tiles/*
+!public/tiles/.gitkeep
+public/downloads/
+etl/.work/
+coverage/
+playwright-report/
+test-results/
