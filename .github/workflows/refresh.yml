@@ -1,0 +1,56 @@
+name: Refresh check
+
+# Scheduled vintage check. BDC vintages are semiannual, so this runs
+# monthly, reads the CORI mirror release tag, and reports. When a new
+# tag appears it opens one tracking issue with the refresh steps. It
+# never requires the FCC token: the token secrets are read only to
+# report whether the direct FCC API path is configured, and normal CI
+# does not depend on this workflow. See docs/methodology.md.
+on:
+  schedule:
+    - cron: "17 14 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-vintage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CURRENT_TAG: J26
+      FCC_BDC_USERNAME: ${{ secrets.FCC_BDC_USERNAME }}
+      FCC_BDC_HASH_VALUE: ${{ secrets.FCC_BDC_HASH_VALUE }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check CORI mirror vintage and FCC token configuration
+        id: check
+        run: |
+          latest="$(python -m etl.fetch --check-vintage)"
+          token="$(python -m etl.fetch --check-fcc-token)"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Broadband vintage check"
+            echo ""
+            echo "- Committed vintage tag: $CURRENT_TAG (June 30, 2026)"
+            echo "- CORI mirror latest tag: $latest"
+            echo "- FCC BDC API token: $token"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Open a refresh issue for a new vintage
+        if: steps.check.outputs.latest != env.CURRENT_TAG
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LATEST: ${{ steps.check.outputs.latest }}
+        run: |
+          title="Refresh broadband data to CORI vintage $LATEST"
+          existing="$(gh issue list --search "$title in:title" --json number --jq length)"
+          if [ "$existing" = "0" ]; then
+            gh issue create --title "$title" --body "The CORI mirror now reports vintage $LATEST; the repo ships $CURRENT_TAG (June 30, 2026). Refresh steps: fetch, land, transform, validate, review etl/owner_groups.csv, update the vintage stamps, and let the Pages workflow rebuild tiles. The data-quality report from the pipeline run belongs in the pull request. See docs/methodology.md."
+          fi

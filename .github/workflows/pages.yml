@@ -1,0 +1,101 @@
+name: Pages
+
+# Validate, build, and deploy are separate jobs on purpose. Uploading
+# the Pages artifact and deploying it from the same job can hit
+# GitHub's "Found 0 artifact(s)" visibility transient; the job handoff
+# avoids it, and re-running a failed deploy never uploads a second
+# artifact. Tiles are built in the build job from the committed
+# aggregates plus downloaded Census TIGER geometry and are never
+# committed. See docs/adr-tile-publishing.md and docs/workflows.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-etl.txt
+      - run: npm ci
+      - run: pip install -r requirements-etl.txt
+      - run: python -m pytest tests -q
+      - run: npm run typecheck
+      - run: npm test
+
+  build:
+    needs: validate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-etl.txt
+      - run: npm ci
+      - run: pip install -r requirements-etl.txt
+      - name: Install tippecanoe
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tippecanoe
+      - name: Cache Census TIGER block geometry
+        uses: actions/cache@v6
+        with:
+          path: data/raw/tl_2020_51_tabblock20.zip
+          key: tiger-2020-va-tabblock20-v1
+      - name: Fetch TIGER geometry if not cached
+        run: python -m etl.fetch --tiger-only --dest data/raw
+      - name: Build PMTiles from committed aggregates
+        run: python -m etl.tile --tiger data/raw/tl_2020_51_tabblock20.zip
+      - run: npm run prepare:site
+      - run: npm run build
+      - run: npm run check:bundle
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
